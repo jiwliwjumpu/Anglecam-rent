@@ -49,6 +49,7 @@
       border: 2px solid #fce7f3;
       box-shadow: 0 10px 28px -8px rgba(219, 143, 184, 0.22), 0 4px 12px -4px rgba(147, 197, 253, 0.18);
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+      overflow: visible;
     }
 
     .coquette-card:hover {
@@ -57,10 +58,18 @@
     }
 
     .camera-hover-lift:hover {
-      transform: translateY(-3px);
+      transform: translateY(-2px);
     }
 
-    /* ปุ่มสไตล์น่ารักมีขอบและเงาละมุน */
+    /* กรอบภาพประกอบกล้อง SVG ขนาดใหญ่และไม่ถูกบีบหรือตัดขอบ */
+    .camera-svg-box {
+      min-height: 164px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: visible;
+    }
+
     .ribbon-btn {
       transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
     }
@@ -137,13 +146,13 @@
     </div>
   </div>
 
-  <!-- โมดอลแสดงตัวอย่าง Firestore Rules สำหรับโปรเจกต์ anglecam-50878 -->
+  <!-- โมดอลแสดงตัวอย่าง Realtime Database Rules -->
   <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-3xl border-2 border-sky-200 max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-sky-100 pb-3">
         <div class="flex items-center gap-2">
           <span class="text-lg">🔥</span>
-          <h3 class="font-bold text-base sm:text-lg text-slate-800">ตั้งค่า Firestore Rules (โปรเจกต์ anglecam-50878)</h3>
+          <h3 class="font-bold text-base sm:text-lg text-slate-800">Realtime Database Rules (โปรเจกต์ anglecam-50878)</h3>
         </div>
         <button
           id="close-rules-modal"
@@ -155,22 +164,23 @@
       </div>
 
       <p class="text-xs text-slate-600 leading-relaxed">
-        เข้าไปที่ <strong>Firebase Console &gt; Firestore Database &gt; กฎ (Rules)</strong> แล้ววางโค้ดด้านล่างนี้ จากนั้นกดปุ่ม <strong>เผยแพร่ (Publish)</strong> เพื่อให้หน้าเว็บซิงค์คิวและฟีดกิจกรรมแบบเรียลไทม์ได้ทันทีครับ:
+        ตรวจสอบที่เมนู <strong>Realtime Database &gt; Rules</strong> ใน Firebase Console เพื่อให้สิทธิ์การอ่านและเขียนข้อมูลสำหรับเส้นทาง <code class="bg-slate-100 px-1.5 py-0.5 rounded">/bookings</code> และ <code class="bg-slate-100 px-1.5 py-0.5 rounded">/activity_feeds</code> ครับ:
       </p>
 
       <textarea
-        id="firestore-rules-text"
+        id="rtdb-rules-text"
         readonly
         rows="11"
         class="w-full rounded-2xl border-2 border-sky-100 bg-slate-900 text-emerald-300 font-mono p-3.5 text-xs leading-relaxed focus:outline-none"
-      >rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /bookings/{bookingId} {
-      allow read, write: if true;
-    }
-    match /activity_feeds/{feedId} {
-      allow read, write: if true;
+      >{
+  "rules": {
+    "bookings": {
+      ".read": true,
+      ".write": true
+    },
+    "activity_feeds": {
+      ".read": true,
+      ".write": true
     }
   }
 }</textarea>
@@ -182,7 +192,7 @@ service cloud.firestore {
           class="ribbon-btn w-full sm:flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-pink-500 hover:from-sky-600 hover:to-pink-600 text-white font-bold text-xs sm:text-sm shadow-md cursor-pointer flex items-center justify-center gap-1.5"
         >
           <span>📋</span>
-          <span>คัดลอกโค้ด Firestore Rules</span>
+          <span>คัดลอกโค้ด Rules</span>
         </button>
         <button
           id="done-rules-btn"
@@ -197,12 +207,11 @@ service cloud.firestore {
 
   <!-- ส่วนหัว (Header) พร้อมสถานะ LIVE SYNC แบบเรียลไทม์ -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-pink-100 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
         <!-- โลโก้และสโลแกนร้าน -->
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <!-- ไอคอนโบว์และกล้อง SVG -->
             <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pink-200 via-rose-100 to-sky-200 border-2 border-pink-300 flex items-center justify-center shadow-inner shrink-0">
               <svg class="w-6 h-6 text-pink-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
@@ -222,7 +231,6 @@ service cloud.firestore {
             </div>
           </div>
 
-          <!-- ปุ่มลัดไปที่ฟอร์มจองบนมือถือ -->
           <a
             href="#booking-section"
             class="md:hidden ribbon-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-pink-500 hover:bg-pink-600 text-white text-xs font-semibold shadow-md shadow-pink-200"
@@ -232,11 +240,11 @@ service cloud.firestore {
           </a>
         </div>
 
-        <!-- แถบสถานะ LIVE SYNC และปุ่มทดสอบเรียลไทม์ -->
+        <!-- แถบสถานะ LIVE SYNC และปุ่มควบคุม -->
         <div class="flex flex-wrap items-center justify-between md:justify-end gap-2 sm:gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-pink-100">
           <div id="sync-status-pill" class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
-            <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 live-dot"></span>
-            <span id="sync-status-label" class="text-xs font-bold text-emerald-700 tracking-wide">กำลังเชื่อมต่อ Firebase...</span>
+            <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-sky-500 live-dot"></span>
+            <span id="sync-status-label" class="text-xs font-bold text-emerald-700 tracking-wide">กำลังเชื่อมต่อ Realtime DB...</span>
             <span class="text-[11px] text-emerald-700/80 hidden sm:inline">• อัปเดตล่าสุด:</span>
             <span id="last-sync-time" class="text-[11px] font-medium text-emerald-800">--:--:--</span>
           </div>
@@ -245,10 +253,10 @@ service cloud.firestore {
             id="btn-open-rules"
             type="button"
             class="ribbon-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold cursor-pointer"
-            title="ดูตัวอย่างการตั้งค่า Firestore Rules"
+            title="ดูตัวอย่างการตั้งค่า Realtime Database Rules"
           >
             <span>🔥</span>
-            <span>Firestore Rules</span>
+            <span>DB Rules</span>
           </button>
 
           <button
@@ -264,7 +272,7 @@ service cloud.firestore {
             id="btn-reset-sample"
             type="button"
             class="ribbon-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white hover:bg-pink-50 text-pink-700 border border-pink-200 text-xs font-medium cursor-pointer"
-            title="รีเซ็ตข้อมูลคิวตัวอย่างลง Firestore"
+            title="รีเซ็ตข้อมูลคิวตัวอย่าง"
           >
             <span>↺</span>
             <span class="hidden sm:inline">รีเซ็ตคิวตัวอย่าง</span>
@@ -274,16 +282,16 @@ service cloud.firestore {
     </div>
   </header>
 
-  <!-- แถบแจ้งเตือนหากติดสิทธิ์ Firestore Rules -->
-  <div id="firestore-permission-banner" class="hidden max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4">
+  <!-- แถบแจ้งเตือนหากติดสิทธิ์ Realtime Database Rules -->
+  <div id="rtdb-permission-banner" class="hidden max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4">
     <div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-900 shadow-xs">
       <div class="space-y-0.5">
         <div class="font-bold flex items-center gap-1.5 text-amber-900">
           <span>⚠️</span>
-          <span>ยังไม่ได้เปิดสิทธิ์อ่าน/เขียนใน Cloud Firestore ของโปรเจกต์ anglecam-50878</span>
+          <span>ตรวจสอบสิทธิ์การเชื่อมต่อ Firebase Realtime Database (anglecam-50878)</span>
         </div>
         <p class="text-amber-800">
-          กรุณากดปุ่ม <strong>ดูตัวอย่าง Firestore Rules</strong> ด้านขวา แล้วนำไปวางในเมนู <em>Firestore Database &gt; กฎ (Rules)</em> เพื่อเริ่มซิงค์ข้อมูลจริงครับ
+          หากคิวไม่ซิงค์ขึ้น Realtime Database สามารถกดปุ่ม <strong>DB Rules</strong> เพื่อดูตัวอย่างกฎการอ่าน/เขียนข้อมูลครับ
         </p>
       </div>
       <button
@@ -291,21 +299,21 @@ service cloud.firestore {
         type="button"
         class="ribbon-btn shrink-0 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs cursor-pointer shadow-xs"
       >
-        ดูตัวอย่าง Firestore Rules
+        ดูตัวอย่าง DB Rules
       </button>
     </div>
   </div>
 
   <!-- แบนเนอร์นโยบายร้านสไตล์ Coquette -->
-  <section class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6">
-    <div class="rounded-3xl gingham-blush border-2 border-pink-200 p-4 sm:p-6 shadow-sm">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div class="space-y-1.5">
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-pink-200 text-xs font-semibold text-pink-600">
+  <section class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4">
+    <div class="rounded-3xl gingham-blush border-2 border-pink-200 p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/90 border border-pink-200 text-xs font-semibold text-pink-600">
             <span>🎀</span>
             <span>anglecam.rent — บริการเช่ากล้องดิจิตอล ไม่มีมัดจำ</span>
           </div>
-          <h1 class="text-xl sm:text-2xl font-bold text-slate-800">
+          <h1 class="text-lg sm:text-2xl font-bold text-slate-800">
             เช่ากล้องดิจิตอลฟีลละมุน ถ่ายรูปสวยทุกมุม — เช็กคิวว่าง & จองคิวเรียลไทม์
           </h1>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -336,9 +344,9 @@ service cloud.firestore {
   </section>
 
   <!-- เนื้อหาหลัก -->
-  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-8 flex-1">
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6 sm:space-y-8 flex-1">
     <!-- หมวดที่ 1: แคตตาล็อกกล้องและสถานะความพร้อม -->
-    <section id="catalog-section" class="space-y-4">
+    <section id="catalog-section" class="space-y-3.5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
           <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
@@ -359,7 +367,7 @@ service cloud.firestore {
       <div id="camera-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </section>
 
-    <!-- หมวดที่ 2: ตารางไทม์ไลน์สรุปคิวรายรุ่นกล้อง 14 วัน (Camera Schedule Timeline) -->
+    <!-- หมวดที่ 2: ตารางไทม์ไลน์สรุปคิวรายรุ่นกล้อง 14 วัน -->
     <section id="timeline-section" class="coquette-card rounded-3xl p-5 sm:p-6 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-pink-100 pb-3.5">
         <div>
@@ -372,7 +380,6 @@ service cloud.firestore {
           </p>
         </div>
 
-        <!-- คำอธิบายสัญลักษณ์สี -->
         <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -410,7 +417,6 @@ service cloud.firestore {
         </div>
       </div>
 
-      <!-- ตารางไทม์ไลน์เลื่อนแนวนอนบนมือถือ -->
       <div class="overflow-x-auto pb-2">
         <div id="schedule-timeline-container" class="min-w-[760px]"></div>
       </div>
@@ -514,7 +520,6 @@ service cloud.firestore {
                 class="w-full rounded-2xl border-2 border-pink-200 bg-white pl-9 pr-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-pink-400 transition"
               />
             </div>
-            <!-- ปุ่มเลือกด่วนจุดรับ-คืนยอดนิยม -->
             <div class="flex flex-wrap items-center gap-1.5 mt-2">
               <span class="text-[11px] text-slate-500">เลือกด่วน:</span>
               <button
@@ -667,7 +672,7 @@ service cloud.firestore {
               </h2>
             </div>
             <span class="text-[11px] font-medium text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full">
-              Firebase Cloud Firestore (anglecam-50878)
+              Firebase Realtime DB (anglecam-50878)
             </span>
           </div>
           <div id="activity-feed-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
@@ -684,27 +689,26 @@ service cloud.firestore {
         <span>• บริการเช่ากล้องดิจิตอล ไม่มีมัดจำ</span>
       </div>
       <div>
-        จุดรับ-คืน: <strong class="text-sky-700">มอรังสิต | วัชรพล รามอินทรา</strong> (กำหนดเองได้) • ซิงค์ข้อมูลสดผ่าน <strong>Firebase (anglecam-50878)</strong>
+        จุดรับ-คืน: <strong class="text-sky-700">มอรังสิต | วัชรพล รามอินทรา</strong> (กำหนดเองได้) • ซิงค์ข้อมูลสดผ่าน <strong>Firebase Realtime DB (anglecam-50878)</strong>
       </div>
     </div>
   </footer>
 
-  <!-- เชื่อมต่อ Firebase Modular SDK v11.0.2 เข้ากับโปรเจกต์ anglecam-50878 โดยตรง -->
+  <!-- เชื่อมต่อ Firebase Realtime Database SDK v11.0.2 กับโปรเจกต์ Anglecam -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
-      getFirestore,
-      collection,
-      doc,
-      addDoc,
-      updateDoc,
-      deleteDoc,
-      getDocs,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+      getDatabase,
+      ref,
+      onValue,
+      set,
+      update,
+      remove,
+      get
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
     // =========================================================================
-    // 1. ข้อมูลรุ่นกล้องและราคา (ทั้ง 6 รุ่นพร้อมโทนสีที่สลับดูตัวอย่างได้)
+    // 1. ข้อมูลรุ่นกล้อง 6 รุ่น และตารางราคา (1 / 2 / 3 วัน)
     // =========================================================================
     const CAMERAS = [
       {
@@ -763,7 +767,6 @@ service cloud.firestore {
       }
     ];
 
-    // โทนสีตัวอย่างที่สลับดูได้บนการ์ดกล้องแต่ละรุ่น
     const CAMERA_PALETTES = [
       { label: 'ชมพูโบว์', bodyFill: '#ffffff', trimFill: '#fbcfe8', accent: '#ec4899' },
       { label: 'ฟ้ากิงแฮม', bodyFill: '#f8fafc', trimFill: '#bae6fd', accent: '#0284c7' },
@@ -778,22 +781,20 @@ service cloud.firestore {
     ];
 
     // =========================================================================
-    // 2. การตั้งค่า Firebase Cloud Firestore (Project: anglecam-50878)
+    // 2. การตั้งค่า Firebase Realtime Database (Project: anglecam-50878)
     // =========================================================================
     const firebaseConfig = {
-      apiKey: "AIzaSyDN2PGVV4T9H1I7flOMQKy8eLVF3PKKm0s",
-      authDomain: "anglecam-50878.firebaseapp.com",
       projectId: "anglecam-50878",
-      storageBucket: "anglecam-50878.firebasestorage.app",
-      messagingSenderId: "38664675491",
-      appId: "1:38664675491:web:422554c142e4d7f80d1f16",
-      measurementId: "G-46YQS13412"
+      databaseURL: "https://anglecam-50878-default-rtdb.asia-southeast1.firebasedatabase.app"
     };
+
+    const STORAGE_KEY_BOOKINGS = 'anglecam_rent_rtdb_bookings_v1';
+    const STORAGE_KEY_FEEDS = 'anglecam_rent_rtdb_feeds_v1';
+    const CHANNEL_NAME = 'anglecam_rent_rtdb_sync_channel';
+    const realtimeChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CHANNEL_NAME) : null;
 
     let app = null;
     let db = null;
-    let bookingsCol = null;
-    let feedsCol = null;
     let isSeedingInitialData = false;
 
     // =========================================================================
@@ -849,7 +850,7 @@ service cloud.firestore {
     }
 
     // =========================================================================
-    // 4. ข้อมูลเริ่มต้นและสถานะแอปพลิเคชัน (State)
+    // 4. สถานะแอปพลิเคชัน (State) และการซิงค์ Realtime Database + Cross-Tab
     // =========================================================================
     function createSampleBookings() {
       const today = formatDateISO(new Date());
@@ -860,6 +861,7 @@ service cloud.firestore {
 
       return [
         {
+          id: 'q-sample-1',
           cameraId: 'canon-ixy-30s',
           days: 2,
           startDate: today,
@@ -873,6 +875,7 @@ service cloud.firestore {
           createdAtMs: Date.now() - 300000
         },
         {
+          id: 'q-sample-2',
           cameraId: 'canon-ixy-930is',
           days: 2,
           startDate: tomorrow,
@@ -886,6 +889,7 @@ service cloud.firestore {
           createdAtMs: Date.now() - 200000
         },
         {
+          id: 'q-sample-3',
           cameraId: 'insta360-x3',
           days: 3,
           startDate: dayAfter2,
@@ -899,6 +903,7 @@ service cloud.firestore {
           createdAtMs: Date.now() - 100000
         },
         {
+          id: 'q-sample-4',
           cameraId: 'canon-ixus-105is',
           days: 2,
           startDate: addDaysISO(today, -3),
@@ -918,18 +923,21 @@ service cloud.firestore {
       const nowStr = getNowTimeStr();
       return [
         {
-          text: 'เชื่อมต่อ Firebase Cloud Firestore (anglecam-50878) พร้อมซิงค์เรียลไทม์แล้ว',
+          id: 'f-1',
+          text: 'เชื่อมต่อ Firebase Realtime Database (anglecam-50878) สำเร็จแล้ว',
           time: nowStr,
-          tag: 'FIREBASE',
+          tag: 'RTDB',
           createdAtMs: Date.now() - 300000
         },
         {
+          id: 'f-2',
           text: 'น้องพลอย (@ploy.film) จอง CANNON IXY 30 S (2 วัน) • จุดรับ มอรังสิต',
           time: nowStr,
           tag: 'BOOKING',
           createdAtMs: Date.now() - 200000
         },
         {
+          id: 'f-3',
           text: 'คุณใบเฟิร์น (@baifern.cam) ยืนยันคิว CANNON IXY 930 iS • วัชรพล รามอินทรา',
           time: nowStr,
           tag: 'QUEUE',
@@ -939,8 +947,8 @@ service cloud.firestore {
     }
 
     let state = {
-      bookings: [],
-      feeds: [],
+      bookings: createSampleBookings(),
+      feeds: createSampleFeeds(),
       selectedCameraId: CAMERAS[0].id,
       selectedDuration: 2,
       startDate: formatDateISO(new Date()),
@@ -951,15 +959,94 @@ service cloud.firestore {
     };
 
     function getCameraPaletteIndex(cameraId) {
-      return Number(state.paletteIndexByCam[cameraId] || 0);
+      if (typeof state.paletteIndexByCam[cameraId] === 'number') {
+        return state.paletteIndexByCam[cameraId];
+      }
+      const idx = CAMERAS.findIndex((c) => c.id === cameraId);
+      return idx >= 0 ? idx % CAMERA_PALETTES.length : 0;
     }
+
+    function writeLocalSnapshotCache() {
+      try {
+        localStorage.setItem(STORAGE_KEY_BOOKINGS, JSON.stringify(state.bookings));
+        localStorage.setItem(STORAGE_KEY_FEEDS, JSON.stringify(state.feeds));
+      } catch (err) {
+        console.error('Local cache write error:', err);
+      }
+    }
+
+    function readLocalSnapshotCache() {
+      try {
+        const cachedBookings = localStorage.getItem(STORAGE_KEY_BOOKINGS);
+        const cachedFeeds = localStorage.getItem(STORAGE_KEY_FEEDS);
+        if (cachedBookings) {
+          const parsed = JSON.parse(cachedBookings);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.bookings = parsed;
+          }
+        }
+        if (cachedFeeds) {
+          const parsedFeeds = JSON.parse(cachedFeeds);
+          if (Array.isArray(parsedFeeds) && parsedFeeds.length > 0) {
+            state.feeds = parsedFeeds;
+          }
+        }
+      } catch (err) {
+        console.error('Local cache read error:', err);
+      }
+    }
+
+    function broadcastCrossTabSnapshot(reasonText = 'ซิงค์ข้อมูลเรียลไทม์') {
+      writeLocalSnapshotCache();
+      if (realtimeChannel) {
+        realtimeChannel.postMessage({
+          type: 'ANGLECAM_RTDB_SYNC',
+          reason: reasonText,
+          bookings: state.bookings,
+          feeds: state.feeds,
+          sentAt: Date.now()
+        });
+      }
+    }
+
+    if (realtimeChannel) {
+      realtimeChannel.onmessage = (event) => {
+        if (event.data && event.data.type === 'ANGLECAM_RTDB_SYNC') {
+          if (Array.isArray(event.data.bookings)) state.bookings = event.data.bookings;
+          if (Array.isArray(event.data.feeds)) state.feeds = event.data.feeds;
+          state.lastSync = getNowTimeStr();
+          writeLocalSnapshotCache();
+          renderAll();
+        }
+      };
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY_BOOKINGS && e.newValue) {
+        try {
+          state.bookings = JSON.parse(e.newValue);
+          state.lastSync = getNowTimeStr();
+          renderAll();
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      if (e.key === STORAGE_KEY_FEEDS && e.newValue) {
+        try {
+          state.feeds = JSON.parse(e.newValue);
+          renderActivityFeed();
+        } catch (err) {
+          console.error(err);
+        }
+      }
+    });
 
     function updateConnectionBadge(mode, text) {
       state.connectionMode = mode;
       const dot = document.getElementById('sync-dot');
       const label = document.getElementById('sync-status-label');
       const pill = document.getElementById('sync-status-pill');
-      const permBanner = document.getElementById('firestore-permission-banner');
+      const permBanner = document.getElementById('rtdb-permission-banner');
 
       if (!dot || !label || !pill) return;
 
@@ -967,136 +1054,159 @@ service cloud.firestore {
         pill.className = 'flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full';
         dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot';
         label.className = 'text-xs font-bold text-emerald-700 tracking-wide';
-        label.textContent = text || 'LIVE SYNC • FIRESTORE';
+        label.textContent = text || 'LIVE SYNC • REALTIME DB';
         if (permBanner) permBanner.classList.add('hidden');
       } else if (mode === 'permission_error') {
         pill.className = 'flex items-center gap-2 bg-amber-50 border border-amber-300 px-3 py-1.5 rounded-full';
         dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
         label.className = 'text-xs font-bold text-amber-800 tracking-wide';
-        label.textContent = text || 'รอเปิดสิทธิ์ Firestore Rules';
+        label.textContent = text || 'ตรวจสอบสิทธิ์ Realtime DB';
         if (permBanner) permBanner.classList.remove('hidden');
       } else {
         pill.className = 'flex items-center gap-2 bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-full';
         dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-500 live-dot';
         label.className = 'text-xs font-bold text-sky-700 tracking-wide';
-        label.textContent = text || 'กำลังเชื่อมต่อ Firebase...';
+        label.textContent = text || 'กำลังเชื่อมต่อ Realtime DB...';
       }
     }
 
-    async function pushActivityFeedCloud(text, tag = 'LIVE') {
-      const feedDoc = {
+    function generateBookingId() {
+      return 'q-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+    }
+
+    function generateFeedId() {
+      return 'f-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+    }
+
+    async function pushActivityFeedRealtime(text, tag = 'LIVE') {
+      const feedId = generateFeedId();
+      const feedObj = {
+        id: feedId,
         text,
         time: getNowTimeStr(),
         tag,
         createdAtMs: Date.now()
       };
+
+      state.feeds = [feedObj, ...state.feeds].slice(0, 30);
+      state.lastSync = getNowTimeStr();
+      renderActivityFeed();
+      broadcastCrossTabSnapshot(tag);
+
       try {
-        if (feedsCol) {
-          await addDoc(feedsCol, feedDoc);
+        if (db) {
+          await set(ref(db, `activity_feeds/${feedId}`), feedObj);
         }
       } catch (err) {
-        console.error('Error pushing activity feed:', err);
+        console.error('Error writing feed to Realtime DB:', err);
       }
     }
 
-    async function resetAndSeedSampleBookingsOnCloud(showFeedbackToast = false) {
-      if (!db || !bookingsCol || !feedsCol || isSeedingInitialData) return;
+    async function resetAndSeedSampleBookingsOnRealtimeDB(showFeedbackToast = false) {
+      if (!db || isSeedingInitialData) return;
       isSeedingInitialData = true;
       try {
-        const existingBookingsSnap = await getDocs(bookingsCol);
-        const existingFeedsSnap = await getDocs(feedsCol);
-
-        const deletePromises = [];
-        existingBookingsSnap.forEach((d) => deletePromises.push(deleteDoc(doc(db, 'bookings', d.id))));
-        existingFeedsSnap.forEach((d) => deletePromises.push(deleteDoc(doc(db, 'activity_feeds', d.id))));
-        await Promise.all(deletePromises);
-
         const sampleBookings = createSampleBookings();
         const sampleFeeds = createSampleFeeds();
 
-        for (const item of sampleBookings) {
-          await addDoc(bookingsCol, item);
-        }
-        for (const feed of sampleFeeds) {
-          await addDoc(feedsCol, feed);
-        }
+        const bookingsMap = {};
+        sampleBookings.forEach((item) => {
+          bookingsMap[item.id] = item;
+        });
+
+        const feedsMap = {};
+        sampleFeeds.forEach((f) => {
+          feedsMap[f.id] = f;
+        });
+
+        await set(ref(db, 'bookings'), bookingsMap);
+        await set(ref(db, 'activity_feeds'), feedsMap);
+
+        state.bookings = sampleBookings;
+        state.feeds = sampleFeeds;
+        state.lastSync = getNowTimeStr();
+        renderAll();
+        broadcastCrossTabSnapshot('รีเซ็ตข้อมูลคิวตัวอย่าง');
 
         if (showFeedbackToast) {
-          showToast('รีเซ็ตข้อมูลคิวตัวอย่างบน Firebase เรียบร้อยแล้ว', 'success');
+          showToast('รีเซ็ตข้อมูลคิวตัวอย่างบน Firebase Realtime DB เรียบร้อยแล้ว', 'success');
         }
       } catch (err) {
-        console.error('Seed sample error:', err);
-        if (err.code === 'permission-denied') {
-          updateConnectionBadge('permission_error', 'ติดสิทธิ์ Firestore Rules');
+        console.error('Seed RTDB error:', err);
+        updateConnectionBadge('permission_error', 'ตรวจสอบสิทธิ์ Realtime DB Rules');
+        if (showFeedbackToast) {
+          showToast('ไม่สามารถรีเซ็ตข้อมูลบน Realtime DB ได้ กรุณาตรวจสอบ Rules', 'warn');
         }
       } finally {
         isSeedingInitialData = false;
       }
     }
 
-    function initRealtimeBackend() {
+    function initRealtimeDatabaseBackend() {
+      readLocalSnapshotCache();
+      renderAll();
+
       try {
         app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        bookingsCol = collection(db, 'bookings');
-        feedsCol = collection(db, 'activity_feeds');
+        db = getDatabase(app);
 
-        onSnapshot(
-          bookingsCol,
+        const bookingsRootRef = ref(db, 'bookings');
+        const feedsRootRef = ref(db, 'activity_feeds');
+
+        onValue(
+          bookingsRootRef,
           async (snapshot) => {
-            const rows = [];
-            snapshot.forEach((docSnap) => {
-              rows.push({
-                id: docSnap.id,
-                ...docSnap.data()
-              });
-            });
-
-            rows.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-
-            if (rows.length === 0 && !isSeedingInitialData && snapshot.metadata && !snapshot.metadata.fromCache) {
-              await resetAndSeedSampleBookingsOnCloud(false);
-              return;
+            const val = snapshot.val();
+            if (val && typeof val === 'object') {
+              const rows = Object.keys(val).map((key) => ({
+                id: key,
+                ...val[key]
+              }));
+              rows.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+              state.bookings = rows;
+            } else if (!isSeedingInitialData) {
+              const checkSnap = await get(bookingsRootRef);
+              if (!checkSnap.exists()) {
+                await resetAndSeedSampleBookingsOnRealtimeDB(false);
+                return;
+              }
+              state.bookings = [];
             }
 
-            state.bookings = rows;
             state.lastSync = getNowTimeStr();
-            updateConnectionBadge('live', 'LIVE SYNC • FIRESTORE');
+            updateConnectionBadge('live', 'LIVE SYNC • REALTIME DB');
             renderAll();
+            broadcastCrossTabSnapshot('ซิงค์คิวจาก Realtime DB');
           },
           (err) => {
-            console.error('Firestore bookings listener error:', err);
-            if (err.code === 'permission-denied') {
-              updateConnectionBadge('permission_error', 'รอเปิดสิทธิ์ Firestore Rules');
-              showToast('กรุณาตั้งค่า Firestore Rules ใน Firebase Console เพื่อเปิดใช้งานเรียลไทม์', 'warn');
-            } else {
-              updateConnectionBadge('permission_error', 'ตรวจสอบการเชื่อมต่อ Firestore');
-            }
+            console.error('Realtime DB bookings listener error:', err);
+            updateConnectionBadge('permission_error', 'ตรวจสอบสิทธิ์ Realtime DB Rules');
           }
         );
 
-        onSnapshot(
-          feedsCol,
+        onValue(
+          feedsRootRef,
           (snapshot) => {
-            const feedRows = [];
-            snapshot.forEach((docSnap) => {
-              feedRows.push({
-                id: docSnap.id,
-                ...docSnap.data()
-              });
-            });
-            feedRows.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-            state.feeds = feedRows.slice(0, 30);
+            const val = snapshot.val();
+            if (val && typeof val === 'object') {
+              const feedRows = Object.keys(val).map((key) => ({
+                id: key,
+                ...val[key]
+              }));
+              feedRows.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+              state.feeds = feedRows.slice(0, 30);
+            }
             state.lastSync = getNowTimeStr();
             renderActivityFeed();
+            writeLocalSnapshotCache();
           },
           (err) => {
-            console.error('Firestore feeds listener error:', err);
+            console.error('Realtime DB feeds listener error:', err);
           }
         );
       } catch (err) {
-        console.error('Firebase init error:', err);
-        updateConnectionBadge('permission_error', 'เกิดข้อผิดพลาดในการเริ่มต้น Firebase');
+        console.error('Firebase RTDB init error:', err);
+        updateConnectionBadge('permission_error', 'เกิดข้อผิดพลาดในการเชื่อมต่อ RTDB');
       }
     }
 
@@ -1163,7 +1273,7 @@ service cloud.firestore {
     }
 
     // =========================================================================
-    // 6. ฟังก์ชันสร้างภาพประกอบกล้อง SVG แบบครบถ้วน ชัดเจน ขนาดใหญ่
+    // 6. ภาพประกอบกล้องดิจิตอล SVG ขนาดใหญ่ ชัดเจนครบทั้ง 6 รุ่น
     // =========================================================================
     function renderCameraIllustration(cam) {
       const palIdx = getCameraPaletteIndex(cam.id);
@@ -1179,8 +1289,9 @@ service cloud.firestore {
 
         return `
           <svg
-            viewBox="0 0 260 144"
-            class="w-full h-36 sm:h-40 mx-auto block select-none"
+            viewBox="0 0 260 154"
+            preserveAspectRatio="xMidYMid meet"
+            class="w-full h-36 sm:h-40 mx-auto block select-none overflow-visible"
             role="img"
             aria-label="ภาพประกอบกล้อง ${escapeHtml(cam.name)}"
           >
@@ -1195,8 +1306,7 @@ service cloud.firestore {
               </linearGradient>
             </defs>
 
-            <!-- เงาใต้ตัวกล้อง -->
-            <ellipse cx="130" cy="134" rx="74" ry="6" fill="#cbd5e1" opacity="0.55"/>
+            <ellipse cx="130" cy="138" rx="76" ry="6" fill="#cbd5e1" opacity="0.55"/>
 
             <!-- โบว์ Coquette มุมซ้ายบน -->
             <path d="M24 22 L12 14 L12 30 Z" fill="#f9a8d4" stroke="#ec4899" stroke-width="1.2"/>
@@ -1204,24 +1314,24 @@ service cloud.firestore {
             <circle cx="24" cy="22" r="4" fill="#ec4899"/>
 
             <!-- ตัวกล้อง Insta360 X3 -->
-            <rect x="44" y="12" width="172" height="114" rx="24" fill="url(#x3Shell-${cam.id})" stroke="${palette.accent}" stroke-width="3"/>
+            <rect x="44" y="14" width="172" height="114" rx="24" fill="url(#x3Shell-${cam.id})" stroke="${palette.accent}" stroke-width="3"/>
 
-            <!-- หน้าจอสัมผัสขนาดใหญ่ด้านซ้าย -->
-            <rect x="56" y="24" width="84" height="58" rx="10" fill="url(#x3Lcd-${cam.id})" stroke="#94a3b8" stroke-width="1.8"/>
-            <circle cx="75" cy="41" r="7" fill="#ffffff" opacity="0.28"/>
-            <text x="98" y="57" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="bold" opacity="0.92">360° LIVE</text>
+            <!-- หน้าจอสัมผัส -->
+            <rect x="56" y="26" width="84" height="58" rx="10" fill="url(#x3Lcd-${cam.id})" stroke="#94a3b8" stroke-width="1.8"/>
+            <circle cx="75" cy="43" r="7" fill="#ffffff" opacity="0.28"/>
+            <text x="98" y="59" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="bold" opacity="0.92">360° LIVE</text>
 
-            <!-- เลนส์ 360 นูนด้านขวา -->
-            <circle cx="176" cy="53" r="24" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
-            <circle cx="176" cy="53" r="17" fill="#1e293b" stroke="${scr.a}" stroke-width="2"/>
-            <circle cx="176" cy="53" r="8" fill="#0284c7"/>
-            <circle cx="170" cy="47" r="3.5" fill="#ffffff" opacity="0.85"/>
+            <!-- เลนส์ 360 -->
+            <circle cx="176" cy="55" r="24" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+            <circle cx="176" cy="55" r="17" fill="#1e293b" stroke="${scr.a}" stroke-width="2"/>
+            <circle cx="176" cy="55" r="8" fill="#0284c7"/>
+            <circle cx="170" cy="49" r="3.5" fill="#ffffff" opacity="0.85"/>
 
-            <!-- แถบปุ่มควบคุมและป้ายชื่อรุ่นด้านล่าง -->
-            <rect x="56" y="92" width="148" height="22" rx="11" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
-            <circle cx="74" cy="103" r="5.5" fill="#f43f5e"/>
-            <circle cx="91" cy="103" r="4.5" fill="#e2e8f0"/>
-            <text x="148" y="106.5" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="bold" letter-spacing="0.7">INSTA360 X3</text>
+            <!-- ปุ่มควบคุมและป้ายชื่อรุ่น -->
+            <rect x="56" y="94" width="148" height="22" rx="11" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
+            <circle cx="74" cy="105" r="5.5" fill="#f43f5e"/>
+            <circle cx="91" cy="105" r="4.5" fill="#e2e8f0"/>
+            <text x="148" y="108.5" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="bold" letter-spacing="0.7">INSTA360 X3</text>
           </svg>
         `;
       }
@@ -1237,8 +1347,9 @@ service cloud.firestore {
 
       return `
         <svg
-          viewBox="0 0 260 144"
-          class="w-full h-36 sm:h-40 mx-auto block select-none"
+          viewBox="0 0 260 154"
+          preserveAspectRatio="xMidYMid meet"
+          class="w-full h-36 sm:h-40 mx-auto block select-none overflow-visible"
           role="img"
           aria-label="ภาพประกอบกล้อง ${escapeHtml(cam.name)}"
         >
@@ -1250,8 +1361,7 @@ service cloud.firestore {
             </linearGradient>
           </defs>
 
-          <!-- เงาใต้ตัวกล้อง -->
-          <ellipse cx="132" cy="134" rx="86" ry="6" fill="#cbd5e1" opacity="0.55"/>
+          <ellipse cx="132" cy="138" rx="88" ry="6" fill="#cbd5e1" opacity="0.55"/>
 
           <!-- โบว์ตกแต่งมุมซ้ายบน -->
           <path d="M22 20 L10 12 L10 28 Z" fill="#f9a8d4" stroke="#ec4899" stroke-width="1.2"/>
@@ -1324,7 +1434,6 @@ service cloud.firestore {
             }"
           >
             <div>
-              <!-- แถวบน: ป้ายรุ่น และ สถานะความพร้อม -->
               <div class="flex items-start justify-between gap-2 mb-2">
                 <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${cam.colorTag}">
                   ${cam.badge}
@@ -1335,8 +1444,7 @@ service cloud.firestore {
                 </span>
               </div>
 
-              <!-- กรอบภาพประกอบกล้อง SVG ขนาดใหญ่ ชัดเจน -->
-              <div class="my-2.5 rounded-2xl bg-gradient-to-b from-sky-50/85 via-white to-pink-50/75 border-2 border-pink-100 py-2.5 px-3 relative">
+              <div class="camera-svg-box my-2 rounded-2xl bg-gradient-to-b from-sky-50/85 via-white to-pink-50/75 border-2 border-pink-100 p-2.5">
                 <div class="flex items-center justify-between gap-1 mb-1">
                   <span class="text-[10px] font-semibold text-slate-500 bg-white/90 px-2 py-0.5 rounded-full border border-pink-100">
                     โทน: ${activePal.label}
@@ -1353,7 +1461,6 @@ service cloud.firestore {
                 ${renderCameraIllustration(cam)}
               </div>
 
-              <!-- ชื่อรุ่นและคำอธิบาย -->
               <div class="flex items-center justify-between gap-2 mt-2">
                 <h3 class="font-bold text-base text-slate-800">${cam.name}</h3>
                 <span class="text-xs font-semibold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full shrink-0">
@@ -1362,7 +1469,6 @@ service cloud.firestore {
               </div>
               <p class="text-xs text-slate-500 mt-1 line-clamp-2">${cam.desc}</p>
 
-              <!-- ตารางราคา 1 วัน / 2 วัน / 3 วัน -->
               <div class="grid grid-cols-3 gap-1.5 mt-3.5 text-center">
                 <div class="rounded-xl border border-slate-200 bg-slate-50/80 py-2 px-1">
                   <div class="text-[10px] font-medium text-slate-500">1 วัน</div>
@@ -1379,7 +1485,6 @@ service cloud.firestore {
               </div>
             </div>
 
-            <!-- ปุ่มเลือกกล้องนี้ -->
             <button
               type="button"
               data-select-camera="${cam.id}"
@@ -1395,7 +1500,6 @@ service cloud.firestore {
         `;
       }).join('');
 
-      // ปุ่มสลับโทนสีตัวอย่างกล้องโดยไม่เลื่อนหน้า
       grid.querySelectorAll('[data-cycle-palette]').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1406,7 +1510,6 @@ service cloud.firestore {
         });
       });
 
-      // ผูกอีเวนต์คลิกเลือกรุ่นกล้อง
       grid.querySelectorAll('[data-select-camera]').forEach((el) => {
         el.addEventListener('click', (e) => {
           const camId = e.currentTarget.getAttribute('data-select-camera');
@@ -1892,23 +1995,27 @@ service cloud.firestore {
           const id = e.target.getAttribute('data-status-id');
           const nextStatus = e.target.value;
           const target = state.bookings.find((item) => item.id === id);
-          if (!target || !db) return;
+          if (!target) return;
+
+          target.status = nextStatus;
+          state.lastSync = getNowTimeStr();
+          renderAll();
+          broadcastCrossTabSnapshot(`สถานะ → ${nextStatus}`);
 
           const cam = getCameraById(target.cameraId);
           try {
-            const docRef = doc(db, 'bookings', id);
-            await updateDoc(docRef, { status: nextStatus });
-            await pushActivityFeedCloud(
+            if (db) {
+              await update(ref(db, `bookings/${id}`), { status: nextStatus });
+            }
+            await pushActivityFeedRealtime(
               `เปลี่ยนสถานะคิว ${cam.name} (${escapeHtml(target.customerName)}) เป็น "${nextStatus}"`,
               'STATUS'
             );
             showToast(`อัปเดตสถานะเป็น "${nextStatus}" เรียบร้อย`, 'success');
           } catch (err) {
             console.error('Update status error:', err);
-            if (err.code === 'permission-denied') {
-              updateConnectionBadge('permission_error', 'ติดสิทธิ์ Firestore Rules');
-            }
-            showToast('ไม่สามารถอัปเดตสถานะได้ กรุณาตรวจสอบสิทธิ์ Firestore Rules', 'warn');
+            updateConnectionBadge('permission_error', 'ตรวจสอบสิทธิ์ Realtime DB Rules');
+            showToast('ซิงค์ในเครื่องแล้ว แต่ติดสิทธิ์เขียนลง Realtime DB', 'warn');
           }
         });
       });
@@ -1917,23 +2024,26 @@ service cloud.firestore {
         btn.addEventListener('click', async (e) => {
           const id = e.currentTarget.getAttribute('data-delete-id');
           const target = state.bookings.find((item) => item.id === id);
-          if (!target || !db) return;
+          if (!target) return;
+
+          state.bookings = state.bookings.filter((item) => item.id !== id);
+          state.lastSync = getNowTimeStr();
+          renderAll();
+          broadcastCrossTabSnapshot('ลบรายการคิว');
 
           const cam = getCameraById(target.cameraId);
           try {
-            const docRef = doc(db, 'bookings', id);
-            await deleteDoc(docRef);
-            await pushActivityFeedCloud(
+            if (db) {
+              await remove(ref(db, `bookings/${id}`));
+            }
+            await pushActivityFeedRealtime(
               `ยกเลิก/ลบคิว ${cam.name} ของ ${escapeHtml(target.customerName)}`,
               'CANCEL'
             );
             showToast(`ลบรายการคิว ${cam.name} เรียบร้อยแล้ว`, 'info');
           } catch (err) {
             console.error('Delete booking error:', err);
-            if (err.code === 'permission-denied') {
-              updateConnectionBadge('permission_error', 'ติดสิทธิ์ Firestore Rules');
-            }
-            showToast('ไม่สามารถลบรายการคิวได้ กรุณาตรวจสอบสิทธิ์ Firestore Rules', 'warn');
+            updateConnectionBadge('permission_error', 'ตรวจสอบสิทธิ์ Realtime DB Rules');
           }
         });
       });
@@ -1971,23 +2081,25 @@ service cloud.firestore {
           }
 
           const target = state.bookings.find((item) => item.id === id);
-          if (!target || !db) return;
-          const cam = getCameraById(target.cameraId);
+          if (!target) return;
+          target.pickupSpot = newSpot;
+          state.lastSync = getNowTimeStr();
+          renderAll();
+          broadcastCrossTabSnapshot('อัปเดตจุดนัดรับ');
 
+          const cam = getCameraById(target.cameraId);
           try {
-            const docRef = doc(db, 'bookings', id);
-            await updateDoc(docRef, { pickupSpot: newSpot });
-            await pushActivityFeedCloud(
+            if (db) {
+              await update(ref(db, `bookings/${id}`), { pickupSpot: newSpot });
+            }
+            await pushActivityFeedRealtime(
               `อัปเดตจุดรับ-คืน ${cam.name} (${escapeHtml(target.customerName)}) เป็น "${escapeHtml(newSpot)}"`,
               'LOCATION'
             );
             showToast(`เปลี่ยนจุดนัดรับ-คืนเป็น "${newSpot}" แล้ว`, 'success');
           } catch (err) {
             console.error('Update pickupSpot error:', err);
-            if (err.code === 'permission-denied') {
-              updateConnectionBadge('permission_error', 'ติดสิทธิ์ Firestore Rules');
-            }
-            showToast('ไม่สามารถอัปเดตจุดนัดรับได้ กรุณาตรวจสอบสิทธิ์ Firestore Rules', 'warn');
+            updateConnectionBadge('permission_error', 'ตรวจสอบสิทธิ์ Realtime DB Rules');
           }
         });
       });
@@ -2113,8 +2225,8 @@ service cloud.firestore {
       document.getElementById('close-rules-modal').addEventListener('click', closeRulesModal);
       document.getElementById('done-rules-btn').addEventListener('click', closeRulesModal);
       document.getElementById('copy-rules-btn').addEventListener('click', () => {
-        const rulesText = document.getElementById('firestore-rules-text').value;
-        copyTextFallback(rulesText, 'คัดลอกโค้ด Firestore Rules เรียบร้อยแล้ว!');
+        const rulesText = document.getElementById('rtdb-rules-text').value;
+        copyTextFallback(rulesText, 'คัดลอกโค้ด Realtime Database Rules เรียบร้อยแล้ว!');
       });
 
       document.getElementById('booking-form').addEventListener('submit', async (e) => {
@@ -2147,7 +2259,9 @@ service cloud.firestore {
           return;
         }
 
+        const newId = generateBookingId();
         const newBookingData = {
+          id: newId,
           cameraId: cam.id,
           days,
           startDate,
@@ -2161,32 +2275,30 @@ service cloud.firestore {
           createdAtMs: Date.now()
         };
 
-        try {
-          if (!db || !bookingsCol) {
-            showToast('กำลังเชื่อมต่อฐานข้อมูล Firebase กรุณารอสักครู่', 'warn');
-            return;
-          }
+        state.bookings = [newBookingData, ...state.bookings];
+        state.lastSync = getNowTimeStr();
+        document.getElementById('pickup-spot').value = '';
+        document.getElementById('customer-name').value = '';
+        document.getElementById('customer-ig').value = '';
+        document.getElementById('booking-notes').value = '';
 
-          await addDoc(bookingsCol, newBookingData);
-          await pushActivityFeedCloud(
+        renderAll();
+        broadcastCrossTabSnapshot(`จองคิว ${cam.name}`);
+        openReceiptModal(newBookingData);
+
+        try {
+          if (db) {
+            await set(ref(db, `bookings/${newId}`), newBookingData);
+          }
+          await pushActivityFeedRealtime(
             `คิวใหม่! <strong>${escapeHtml(newBookingData.customerName)}</strong> (${escapeHtml(newBookingData.customerIg)}) จอง <strong>${cam.name}</strong> ${days} วัน (${cam.prices[days]}฿) • ${escapeHtml(pickupSpot)}`,
             'NEW QUEUE'
           );
-
-          document.getElementById('pickup-spot').value = '';
-          document.getElementById('customer-name').value = '';
-          document.getElementById('customer-ig').value = '';
-          document.getElementById('booking-notes').value = '';
-
-          showToast(`จองคิว ${cam.name} สำเร็จและบันทึกลง Firebase แล้ว!`, 'success');
-          openReceiptModal(newBookingData);
+          showToast(`จองคิว ${cam.name} สำเร็จและบันทึกลง Realtime DB แล้ว!`, 'success');
         } catch (err) {
-          console.error('Create booking error:', err);
-          if (err.code === 'permission-denied') {
-            updateConnectionBadge('permission_error', 'ติดสิทธิ์ Firestore Rules');
-            openRulesModal();
-          }
-          showToast('เกิดข้อผิดพลาดในการบันทึกคิว กรุณาตรวจสอบ Firestore Rules', 'warn');
+          console.error('Create booking RTDB error:', err);
+          updateConnectionBadge('permission_error', 'ตรวจสอบสิทธิ์ Realtime DB Rules');
+          showToast('บันทึกคิวบนหน้าจอแล้ว กรุณาตรวจสอบสิทธิ์ Realtime DB', 'warn');
         }
       });
 
@@ -2223,8 +2335,10 @@ service cloud.firestore {
         const person = mockNames[Math.floor(Math.random() * mockNames.length)];
         const spot = spots[Math.floor(Math.random() * spots.length)];
         const endDate = addDaysISO(chosenStart, chosenDays - 1);
+        const simId = generateBookingId();
 
         const simData = {
+          id: simId,
           cameraId: chosenCam.id,
           days: chosenDays,
           startDate: chosenStart,
@@ -2238,35 +2352,38 @@ service cloud.firestore {
           createdAtMs: Date.now()
         };
 
+        state.bookings = [simData, ...state.bookings];
+        state.lastSync = getNowTimeStr();
+        renderAll();
+        broadcastCrossTabSnapshot(`จำลองคิว ${chosenCam.name}`);
+
         try {
-          if (!db || !bookingsCol) return;
-          await addDoc(bookingsCol, simData);
-          await pushActivityFeedCloud(
+          if (db) {
+            await set(ref(db, `bookings/${simId}`), simData);
+          }
+          await pushActivityFeedRealtime(
             `⚡ คิวเข้าสด! <strong>${escapeHtml(person.name)}</strong> (${escapeHtml(person.ig)}) จอง <strong>${chosenCam.name}</strong> ${chosenDays} วัน • จุดรับ ${escapeHtml(spot)}`,
             'LIVE SIM'
           );
-          showToast(`จำลองคิวใหม่ ${chosenCam.name} ลง Firestore เรียบร้อย`, 'info');
+          showToast(`จำลองคิวใหม่ ${chosenCam.name} ลง Realtime DB เรียบร้อย`, 'info');
         } catch (err) {
-          console.error('Simulate live queue error:', err);
-          if (err.code === 'permission-denied') {
-            updateConnectionBadge('permission_error', 'ติดสิทธิ์ Firestore Rules');
-            openRulesModal();
-          }
+          console.error('Simulate live queue RTDB error:', err);
+          updateConnectionBadge('permission_error', 'ตรวจสอบสิทธิ์ Realtime DB Rules');
         }
       });
 
       document.getElementById('btn-reset-sample').addEventListener('click', async () => {
-        await resetAndSeedSampleBookingsOnCloud(true);
+        await resetAndSeedSampleBookingsOnRealtimeDB(true);
       });
     }
 
     // =========================================================================
-    // 9. เริ่มต้นระบบเมื่อโหลดหน้าเว็บและเรนเดอร์รูปกล้อง SVG ทันที
+    // 9. เริ่มต้นระบบเมื่อโหลดหน้าเว็บ
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       bindEvents();
       renderAll();
-      initRealtimeBackend();
+      initRealtimeDatabaseBackend();
     });
   </script>
 </body>
